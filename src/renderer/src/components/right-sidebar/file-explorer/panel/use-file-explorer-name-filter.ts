@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react'
 import { useCallback, useMemo, useState } from 'react'
+import { useFileExplorerNameFilterQuery } from './use-file-explorer-name-filter-query'
 import {
   useRuntimeFileListForWorktree,
   type RuntimeFileListState
@@ -23,12 +24,17 @@ type UseFileExplorerNameFilterResult = {
 
 export function useFileExplorerNameFilter({
   isFilesViewActive,
-  activeWorktreeId
+  activeWorktreeId,
+  ownerKey
 }: {
   isFilesViewActive: boolean
   activeWorktreeId: string | null
+  ownerKey: string
 }): UseFileExplorerNameFilterResult {
-  const [nameFilterQuery, setNameFilterQuery] = useState('')
+  const [nameFilterQuery, setNameFilterQuery] = useFileExplorerNameFilterQuery(
+    activeWorktreeId,
+    ownerKey
+  )
   const [nameFilterCollapsedPaths, setNameFilterCollapsedPaths] = useState<Set<string>>(
     () => new Set()
   )

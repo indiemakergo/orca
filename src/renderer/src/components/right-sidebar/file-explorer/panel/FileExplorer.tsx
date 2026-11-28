@@ -46,7 +46,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 
 /** Coordinates scoped navigation while retaining the actual worktree root for file operations and runtime routing. */
-function FileExplorerFiles(): React.JSX.Element {
+function FileExplorerFiles({ ownerKey }: { ownerKey: string }): React.JSX.Element {
   const t = useTranslate()
   useUiLanguageRevision()
   const explorerView = useAppStore((s) => s.rightSidebarExplorerView)
@@ -118,7 +118,7 @@ function FileExplorerFiles(): React.JSX.Element {
     nameFilterFiles,
     nameFilterSource,
     handleClearNameFilter
-  } = useFileExplorerNameFilter({ isFilesViewActive, activeWorktreeId })
+  } = useFileExplorerNameFilter({ isFilesViewActive, activeWorktreeId, ownerKey })
 
   const {
     rowProjection,
@@ -371,7 +371,7 @@ function FileExplorer(): React.JSX.Element {
     JSON.stringify(getFileExplorerOperationOwnerFromState(state, state.activeWorktreeId))
   )
   // Different hosts can expose the same path; their explorer caches must have separate lifetimes.
-  return <FileExplorerFilesMemo key={ownerKey} />
+  return <FileExplorerFilesMemo key={ownerKey} ownerKey={ownerKey} />
 }
 
 export default React.memo(FileExplorer)
