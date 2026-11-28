@@ -1,4 +1,3 @@
-import type { Dispatch, SetStateAction } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { useAppStore } from '@/store/index'
 import { shouldResetFileExplorerForVisibleWorktree } from '../navigation/file-explorer-reset'
@@ -28,7 +27,6 @@ type UseFileExplorerTreeLoadEffectsParams = {
   refreshTree: () => Promise<unknown>
   resetAndLoad: (options?: { wakeWslDistro?: boolean }) => void
   resetSelection: () => void
-  setNameFilterQuery: Dispatch<SetStateAction<string>>
 }
 
 export function useFileExplorerTreeLoadEffects({
@@ -43,8 +41,7 @@ export function useFileExplorerTreeLoadEffects({
   loadDir,
   refreshTree,
   resetAndLoad,
-  resetSelection,
-  setNameFilterQuery
+  resetSelection
 }: UseFileExplorerTreeLoadEffectsParams): void {
   const [completedStaleRefreshes, setCompletedStaleRefreshes] = useState(0)
   const staleRefreshRef = useRef<{
@@ -91,7 +88,6 @@ export function useFileExplorerTreeLoadEffects({
     }
     lastResetWorktreePathRef.current = visibleFilesWorktreePath
     resetSelection()
-    setNameFilterQuery('')
     // Only the user's own switch here may start its stopped WSL distro (E9), once per switch.
     const wake = workspaceKey !== null && takeRecentWorkspaceSwitchWake(workspaceKey, 'explorer')
     resetAndLoad(wake ? { wakeWslDistro: true } : undefined)

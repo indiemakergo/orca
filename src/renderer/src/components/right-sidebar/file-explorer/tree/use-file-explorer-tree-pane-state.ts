@@ -192,8 +192,7 @@ export function useFileExplorerTreePaneState({
     loadDir,
     refreshTree,
     resetAndLoad,
-    resetSelection,
-    setNameFilterQuery
+    resetSelection
   })
 
   const inlineInputState = useFileExplorerInlineInput({

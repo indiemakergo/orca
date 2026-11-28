@@ -109,8 +109,8 @@ export function useFileExplorerAutoReveal({
           virtualizer.scrollToIndex(targetIndex, { align: 'auto' })
         })
       }
-    } else {
-      // Queuing the reveal expands the real tree and clears a name filter, so it is handled.
+    } else if (!hasNameFilterQuery) {
+      // Automatic editor tracking must not clear the user's name filter to reveal a missing row.
       realTreeRevealedFileIdRef.current = activeFileId
       useAppStore.setState({
         pendingExplorerReveal: {
