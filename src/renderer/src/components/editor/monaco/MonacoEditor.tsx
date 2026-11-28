@@ -323,6 +323,8 @@ export default function MonacoEditor({
           ...buildFileEditorWordWrapOptions(editorWordWrap),
           ...typographyOptions,
           lineNumbers: 'on',
+          // Why: Monaco hides fold chevrons until the gutter is hovered; keep them visible so the fold bar reads at a glance.
+          showFoldingControls: 'always',
           renderLineHighlight: 'line',
           automaticLayout: true,
           unicodeHighlight: buildEditorUnicodeHighlightOptions(language),
