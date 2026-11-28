@@ -59,4 +59,20 @@ export function registerMarkdownLanguage(monaco: MonacoModule): void {
         toDocumentSymbol(monaco, model, section)
       )
   })
+
+  monaco.languages.registerFoldingRangeProvider(MARKDOWN_LANGUAGE_ID, {
+    provideFoldingRanges: (model) => {
+      const ranges: Monaco.languages.FoldingRange[] = []
+      const visit = (sections: MarkdownHeadingSection[]): void => {
+        for (const section of sections) {
+          if (section.endLine > section.headingEndLine) {
+            ranges.push({ start: section.startLine, end: section.endLine })
+          }
+          visit(section.children)
+        }
+      }
+      visit(buildMarkdownHeadingSections(model.getLinesContent()))
+      return ranges
+    }
+  })
 }
