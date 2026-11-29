@@ -99,6 +99,11 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-editor-surface: var(--editor-surface);
+  --color-markdown-tag-blue: var(--markdown-tag-blue);
+  --color-markdown-tag-green: var(--markdown-tag-green);
+  --color-markdown-tag-amber: var(--markdown-tag-amber);
+  --color-markdown-tag-purple: var(--markdown-tag-purple);
+  --color-markdown-tag-pink: var(--markdown-tag-pink);
   --color-floating-surface: var(--floating-surface);
   --color-dialog-surface: var(--dialog-surface);
   --color-agent-question: var(--agent-question);
@@ -324,6 +329,11 @@
   --input: #e5e5e5;
   --ring: #a1a1a1;
   --terminal-pane-locate: var(--color-blue-600);
+  --markdown-tag-blue: var(--color-blue-700);
+  --markdown-tag-green: var(--color-green-700);
+  --markdown-tag-amber: var(--color-amber-800);
+  --markdown-tag-purple: var(--color-purple-700);
+  --markdown-tag-pink: var(--color-pink-700);
   --ai-action-accent: var(--color-violet-500);
   /* Use one question hue across surfaces, distinct from working-yellow. */
   --agent-question: var(--color-orange-600);
@@ -483,6 +493,11 @@
   --input: rgb(255 255 255 / 0.15);
   --ring: #737373;
   --terminal-pane-locate: var(--color-blue-400);
+  --markdown-tag-blue: var(--color-blue-300);
+  --markdown-tag-green: var(--color-green-300);
+  --markdown-tag-amber: var(--color-amber-300);
+  --markdown-tag-purple: var(--color-purple-300);
+  --markdown-tag-pink: var(--color-pink-300);
   --ai-action-accent: var(--color-violet-400);
   --agent-question: var(--color-orange-500);
   --agent-question-text: var(--color-orange-300);
@@ -3525,6 +3540,39 @@ html.native-shell .app-layout {
 
 .monaco-editor .orca-conflict-margin {
   background: color-mix(in srgb, var(--destructive) 8%, transparent);
+}
+
+.monaco-editor .markdown-tag-blue {
+  --markdown-tag-color: var(--markdown-tag-blue);
+}
+.monaco-editor .markdown-tag-green {
+  --markdown-tag-color: var(--markdown-tag-green);
+}
+.monaco-editor .markdown-tag-amber {
+  --markdown-tag-color: var(--markdown-tag-amber);
+}
+.monaco-editor .markdown-tag-purple {
+  --markdown-tag-color: var(--markdown-tag-purple);
+}
+.monaco-editor .markdown-tag-pink {
+  --markdown-tag-color: var(--markdown-tag-pink);
+}
+
+.monaco-editor
+  :is(
+    .markdown-tag-blue,
+    .markdown-tag-green,
+    .markdown-tag-amber,
+    .markdown-tag-purple,
+    .markdown-tag-pink
+  ) {
+  color: var(--markdown-tag-color) !important;
+  background-color: color-mix(in srgb, var(--markdown-tag-color) 14%, var(--editor-surface));
+  font-weight: normal !important;
+}
+
+.monaco-editor .markdown-tag-bold {
+  font-weight: bold !important;
 }
 
 /* Inline git blame after the cursor line; injected text, so selection and copy ignore it. */

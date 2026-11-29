@@ -2281,6 +2281,16 @@
         "open": "Open {{file}}"
       },
       "unreadable": "Saved sign-in or key can’t be opened on this computer"
+    },
+    "editor": {
+      "markdownTags": {
+        "title": "Markdown tag highlights",
+        "description": "Style [tag:content] in the source editor. Use tag names as JSON keys; color: blue, green, amber, purple or pink; bold: true or false. Use {} to disable. Up to 32 tags. Inline code and top-level fenced blocks are excluded.",
+        "invalid": "Enter a JSON object with valid tag names and color/bold values. Example: {\"visual\":{\"color\":\"blue\",\"bold\":true}}",
+        "apply": "Apply tag styles",
+        "searchDescription": "Configure source editor styles for [tag:content] using JSON.",
+        "keywords": "markdown tag visual highlight syntax json"
+      }
     }
   },
   "menu": {

@@ -153,6 +153,17 @@ export const getGeneralEditorSearchDescriptors = createLocalizedCatalog(() => [
       ...translateSearchKeyword('auto.components.settings.general.search.markdownRichKw', 'rich')
     ]
   }),
+  generalSetting(GENERAL_SETTING_ANCHORS.markdownTags, {
+    title: translate('settings.editor.markdownTags.title', 'Markdown tag highlights'),
+    description: translate(
+      'settings.editor.markdownTags.searchDescription',
+      'Configure source editor styles for [tag:content] using JSON.'
+    ),
+    keywords: translateSearchKeyword(
+      'settings.editor.markdownTags.keywords',
+      'markdown tag visual highlight syntax json'
+    )
+  }),
   generalSetting(GENERAL_SETTING_ANCHORS.spellcheck, {
     title: translate(
       'auto.components.settings.general.search.8ad175042b',
