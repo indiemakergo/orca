@@ -39,7 +39,7 @@ export function MarkdownTagHighlightsSetting({
   const title = t('settings.editor.markdownTags.title', 'Markdown tag highlights')
   const description = t(
     'settings.editor.markdownTags.description',
-    'Style [tag:content] in the source editor. Use tag names as JSON keys; color: blue, green, amber, purple or pink; bold: true or false. Use {} to disable. Up to 32 tags. Inline code and top-level fenced blocks are excluded.'
+    'Style [tag:content] in the source editor. Use color for a preset (blue, green, amber, purple, pink), or background and foreground for custom hex colors such as #dbeafe and #1d4ed8. Set bold to true or false. Use {} to disable. Up to 32 tags. Inline code and top-level fenced blocks are excluded.'
   )
   return (
     <SearchableSetting
@@ -70,7 +70,7 @@ export function MarkdownTagHighlightsSetting({
         <p id="markdown-tag-rules-error" role="alert" className="text-xs text-destructive">
           {t(
             'settings.editor.markdownTags.invalid',
-            'Enter a JSON object with valid tag names and color/bold values. Example: {"visual":{"color":"blue","bold":true}}'
+            'Enter valid tag styles. Example: {"visual":{"background":"#dbeafe","foreground":"#1d4ed8","bold":true}}. Custom colors must use #RGB, #RGBA, #RRGGBB or #RRGGBBAA.'
           )}
         </p>
       )}

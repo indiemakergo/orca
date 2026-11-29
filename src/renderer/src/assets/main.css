@@ -3564,7 +3564,8 @@ html.native-shell .app-layout {
     .markdown-tag-green,
     .markdown-tag-amber,
     .markdown-tag-purple,
-    .markdown-tag-pink
+    .markdown-tag-pink,
+    .markdown-tag-custom
   ) {
   color: var(--markdown-tag-color) !important;
   background-color: color-mix(in srgb, var(--markdown-tag-color) 14%, var(--editor-surface));
@@ -3573,6 +3574,11 @@ html.native-shell .app-layout {
 
 .monaco-editor .markdown-tag-bold {
   font-weight: bold !important;
+}
+
+.monaco-editor .markdown-tag-custom {
+  color: var(--foreground) !important;
+  background-color: transparent;
 }
 
 /* Inline git blame after the cursor line; injected text, so selection and copy ignore it. */

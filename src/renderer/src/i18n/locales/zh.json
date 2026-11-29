@@ -1527,10 +1527,10 @@
     "editor": {
       "markdownTags": {
         "title": "Markdown 标签高亮",
-        "description": "在源码编辑器中设置 [tag:内容] 的样式。JSON 的键是标签名称；color 可选 blue、green、amber、purple、pink；bold 为 true 或 false。使用 {} 关闭高亮。最多 32 个标签。行内代码和顶层围栏代码块不参与高亮。",
+        "description": "在源码编辑器中设置 [tag:内容] 的样式。color 可选预设 blue、green、amber、purple、pink；也可使用 background 和 foreground 分别自定义底色和文字色，例如 #dbeafe 和 #1d4ed8。bold 为 true 或 false。使用 {} 关闭。最多 32 个标签。行内代码和顶层围栏代码块不参与高亮。",
         "searchDescription": "通过 JSON 配置源码编辑器中 [tag:内容] 的样式。",
         "keywords": "markdown 标签 visual 高亮 语法 json",
-        "invalid": "请输入有效的 JSON 对象，标签名称、color 和 bold 必须符合要求。例如：{\"visual\":{\"color\":\"blue\",\"bold\":true}}",
+        "invalid": "请输入有效的标签样式。例如：{\"visual\":{\"background\":\"#dbeafe\",\"foreground\":\"#1d4ed8\",\"bold\":true}}。自定义颜色支持 #RGB、#RGBA、#RRGGBB 或 #RRGGBBAA。",
         "apply": "应用标签样式"
       }
     }

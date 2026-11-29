@@ -2,7 +2,12 @@ import { createMarkdownCodeSpanScanner } from './markdown-code-span-scanner'
 import { createMarkdownFenceRangeCursor, getMarkdownFenceRanges } from './markdown-fence-scanner'
 
 export const MARKDOWN_TAG_COLORS = ['blue', 'green', 'amber', 'purple', 'pink'] as const
-export type MarkdownTagStyle = { color: (typeof MARKDOWN_TAG_COLORS)[number]; bold: boolean }
+export type MarkdownTagStyle = {
+  color?: (typeof MARKDOWN_TAG_COLORS)[number]
+  foreground?: string
+  background?: string
+  bold: boolean
+}
 export type MarkdownTagRules = Record<string, MarkdownTagStyle>
 export type MarkdownTagHighlightSettings = { markdownTagHighlights?: MarkdownTagRules }
 export const DEFAULT_MARKDOWN_TAG_RULES: MarkdownTagRules = {
@@ -11,6 +16,11 @@ export const DEFAULT_MARKDOWN_TAG_RULES: MarkdownTagRules = {
 export const MAX_MARKDOWN_TAG_DOCUMENT_LENGTH = 1_000_000
 const MAX_TAG_HIGHLIGHTS = 5_000
 const TAG_NAME = /^[A-Za-z][A-Za-z0-9_-]{0,31}$/
+const HEX_COLOR = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i
+
+function isHexColor(value: unknown): value is string {
+  return typeof value === 'string' && HEX_COLOR.test(value)
+}
 
 export function parseMarkdownTagRules(value: unknown): MarkdownTagRules | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -26,18 +36,36 @@ export function parseMarkdownTagRules(value: unknown): MarkdownTagRules | null {
       return null
     }
     if (
-      Object.keys(style).some((key) => key !== 'color' && key !== 'bold') ||
-      !('color' in style) ||
+      Object.keys(style).some(
+        (key) => !['color', 'bold', 'foreground', 'background'].includes(key)
+      ) ||
       !('bold' in style) ||
       typeof style.bold !== 'boolean'
     ) {
       return null
     }
-    const color = MARKDOWN_TAG_COLORS.find((candidate) => candidate === style.color)
-    if (!color) {
+    const color =
+      'color' in style
+        ? MARKDOWN_TAG_COLORS.find((candidate) => candidate === style.color)
+        : undefined
+    if (
+      ('color' in style && !color) ||
+      ('foreground' in style && !isHexColor(style.foreground)) ||
+      ('background' in style && !isHexColor(style.background)) ||
+      (!color && !('foreground' in style) && !('background' in style))
+    ) {
       return null
     }
-    result[tag] = { color, bold: style.bold }
+    result[tag] = {
+      ...(color ? { color } : {}),
+      ...('foreground' in style && isHexColor(style.foreground)
+        ? { foreground: style.foreground }
+        : {}),
+      ...('background' in style && isHexColor(style.background)
+        ? { background: style.background }
+        : {}),
+      bold: style.bold
+    }
   }
   return result
 }

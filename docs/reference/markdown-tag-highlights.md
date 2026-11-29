@@ -4,7 +4,7 @@ In Settings → General → Editor → Markdown tag highlights, apply a JSON obj
 
 ```json
 {
-  "visual": { "color": "blue", "bold": true },
+  "visual": { "background": "#dbeafe", "foreground": "#1d4ed8", "bold": true },
   "screen": { "color": "green", "bold": true }
 }
 ```
@@ -12,6 +12,8 @@ In Settings → General → Editor → Markdown tag highlights, apply a JSON obj
 Each key matches a literal, case-sensitive `[tag:content]` marker on one line. The colon content can contain further colons and Unicode text. Only the bracketed marker is styled; following text such as `<br/>` keeps normal Markdown highlighting. Tag names start with an ASCII letter and contain up to 32 letters, digits, hyphens or underscores.
 
 Available colors are `blue`, `green`, `amber`, `purple`, and `pink`. Each supplies a tinted background and paired text color in light and dark themes. `bold` must be a boolean. The default rule is `visual` with blue and bold. Apply `{}` to turn highlighting off. The settings apply across local and remote files opened in this client, and survive restarting Orca.
+
+Use `background` and `foreground` for custom hex colors (`#RGB`, `#RGBA`, `#RRGGBB`, or `#RRGGBBAA`). They override the corresponding preset color independently; without a preset, the defaults are transparent background and the editor foreground. Custom colors remain the same in light and dark mode. CSS rules are shared by all occurrences of a tag in an editor and regenerated only when the configuration changes.
 
 Escaped markers, inline code spans, and top-level fenced code blocks are excluded. This only affects the source editor, and does not change saved Markdown, preview rendering, or agent input.
 
