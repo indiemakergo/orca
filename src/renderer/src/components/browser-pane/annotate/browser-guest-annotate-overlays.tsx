@@ -1,6 +1,6 @@
 import type { BrowserGrabPayload } from '../../../../../shared/browser/element-grab/browser-grab-types'
 import { useHeldGrabAction } from './palette/use-held-grab-action'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   interceptAnnotateEscape,
   registerAnnotateEscapeInterceptor
@@ -82,6 +82,7 @@ export function BrowserGuestAnnotateOverlays({
   const [drawDensity, setDrawDensity] = useState<MarkupPaletteDensity>('full')
   const [notesRevealSignal, setNotesRevealSignal] = useState(0)
   const [notesOpen, setNotesOpen] = useState(false)
+  const sendAfterAddRef = useRef(false)
   const notesPlacement = useNotesTrayPlacement(containerRef, notesOpen)
   const {
     pendingAnnotationPayload,
@@ -190,6 +191,12 @@ export function BrowserGuestAnnotateOverlays({
       handleAnnotationBannerSendOpenChange(false)
     }
   }, [activeTool, annotationBannerSendOpen, handleAnnotationBannerSendOpenChange, toolSwitch])
+  useEffect(() => {
+    if (sendAfterAddRef.current && !pendingAnnotationPayload && browserAnnotationsPrompt) {
+      sendAfterAddRef.current = false
+      handleAnnotationBannerSendOpenChange(true)
+    }
+  }, [pendingAnnotationPayload, browserAnnotationsPrompt, handleAnnotationBannerSendOpenChange])
   const paletteHint = activeTool
     ? browserAnnotatePaletteHint({
         t,
@@ -321,6 +328,13 @@ export function BrowserGuestAnnotateOverlays({
           }
           portalContainer={containerRef.current}
           onAdd={(comment, intent, imagePaths) => {
+            if (pendingDraftKey !== null) {
+              drafts.remove(pendingDraftKey)
+            }
+            handleAddBrowserAnnotation(comment, intent, imagePaths)
+          }}
+          onAddAndSend={(comment, intent, imagePaths) => {
+            sendAfterAddRef.current = true
             if (pendingDraftKey !== null) {
               drafts.remove(pendingDraftKey)
             }

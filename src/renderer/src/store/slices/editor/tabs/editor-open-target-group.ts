@@ -1,6 +1,5 @@
-import { editorTabContentTypeForMode, isEditorTabContentType } from './editor-tab-content-type'
+import { isEditorTabContentType } from './editor-tab-content-type'
 import { ownsGlobalSelection } from '../../../workspaces/selection/global-selection-owner'
-import { pickAdjacentEditorOpenGroupId } from './editor-open-adjacent-group'
 import { captureLinkOpenIntent, isLiveLinkOpenGroup } from '@/lib/links/placement/link-open-intent'
 import type { LinkPlacementState } from '@/lib/links/placement/link-open-intent'
 import { collectTabGroupLayoutGroupIds } from '../../../../../../shared/workspace-layout/tab-groups/tab-group-moves'
@@ -11,7 +10,6 @@ import type {
   TabGroup,
   WorkspaceVisibleTabType
 } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
-import type { OpenFile } from '../types/open-file'
 import type { EditorOpenLinkIntent } from '../types/editor-open-link-intent'
 import type { TabSplitTarget } from '../../tabs/tabs-slice-contract'
 
@@ -128,13 +126,11 @@ export type EditorLinkOpenPlacement =
   | { kind: 'default' }
   | { kind: 'refused' }
 
-/** Honor/refuse explicit captured targets; automatic links rank around source’s current group. */
+/** Honor explicit targets; automatic links use the workspace’s right-hand pane. */
 export function resolveEditorLinkOpenPlacement(
   state: LinkPlacementState,
   worktreeId: string,
-  intent: EditorOpenLinkIntent,
-  fileId: string,
-  mode: OpenFile['mode']
+  intent: EditorOpenLinkIntent
 ): EditorLinkOpenPlacement {
   if (intent.targetGroupId) {
     return intent.workspaceId === worktreeId &&
@@ -153,33 +149,15 @@ export function resolveEditorLinkOpenPlacement(
   if (!layout || !source || (source.executionHostId ?? null) !== intent.hostId) {
     return { kind: 'default' }
   }
-  const groupId = pickAdjacentEditorOpenGroupId({
+  const placement = resolveLinkOpenSidePlacement({
     layout,
     groups: state.groupsByWorktree?.[worktreeId] ?? [],
-    tabs,
-    sourceGroupId: source.groupId,
-    fileId,
-    contentType: editorTabContentTypeForMode(mode)
+    sourceGroupId: source.groupId
   })
-  if (
-    groupId === source.groupId &&
-    !tabs.some(
-      (tab) =>
-        tab.groupId === groupId &&
-        tab.entityId === fileId &&
-        tab.contentType === editorTabContentTypeForMode(mode)
-    )
-  ) {
-    const placement = resolveLinkOpenSidePlacement({
-      layout,
-      groups: state.groupsByWorktree?.[worktreeId] ?? [],
-      sourceGroupId: source.groupId
-    })
-    if (placement && 'split' in placement) {
-      return { kind: 'split', split: placement.split }
-    }
+  if (placement && 'split' in placement) {
+    return { kind: 'split', split: placement.split }
   }
-  return groupId ? { kind: 'group', groupId } : { kind: 'default' }
+  return placement ? { kind: 'group', groupId: placement.groupId } : { kind: 'default' }
 }
 
 export function buildEditorActiveResult(

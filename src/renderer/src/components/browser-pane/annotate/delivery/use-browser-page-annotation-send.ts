@@ -40,10 +40,12 @@ export type BrowserAnnotationsClearRequest = {
 
 export function useBrowserPageAnnotationSend({
   browserTabId,
-  worktreeId
+  worktreeId,
+  onAnnotationsDelivered
 }: {
   browserTabId: string
   worktreeId: string
+  onAnnotationsDelivered: () => void
 }): {
   browserAnnotations: BrowserPageAnnotation[]
   browserAnnotationsPrompt: string
@@ -141,11 +143,13 @@ export function useBrowserPageAnnotationSend({
   const handleBrowserAnnotationsSentToAgent = useCallback((): void => {
     recordFeatureInteraction('browser-annotations-sent-to-agent')
     removeDeliveredBrowserPageAnnotations(browserTabId, sendableAnnotations)
+    onAnnotationsDelivered()
   }, [
     sendableAnnotations,
     browserTabId,
     recordFeatureInteraction,
-    removeDeliveredBrowserPageAnnotations
+    removeDeliveredBrowserPageAnnotations,
+    onAnnotationsDelivered
   ])
 
   const handleBrowserAnnotationsHandedOff = useCallback(
@@ -186,16 +190,10 @@ export function useBrowserPageAnnotationSend({
 
   // Why one check for every route: the inline menu and the sidebar picker both dispatch a prompt built
   // earlier; refuse it once an annotation changed, is already on its way, or the page left this workspace.
-  const canSendBrowserAnnotations = useCallback(
-    (): boolean =>
-      browserAnnotationsStillSendable(
-        useAppStore.getState(),
-        worktreeId,
-        browserTabId,
-        sendableAnnotations
-      ),
-    [browserTabId, sendableAnnotations, worktreeId]
-  )
+  const canSendBrowserAnnotations = useCallback((): boolean => {
+    const state = useAppStore.getState()
+    return browserAnnotationsStillSendable(state, worktreeId, browserTabId, sendableAnnotations)
+  }, [browserTabId, sendableAnnotations, worktreeId])
 
   const openAnnotationSendTargetMode = useCallback(
     (modeId: string, prompt: string): void => {

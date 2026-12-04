@@ -1,5 +1,4 @@
 import { requestBrowserFocus } from '@/components/browser-pane/host-guest/input/browser-focus'
-import { findVisibleBrowserLinkTarget } from './visible-browser-link-target'
 import { isFloatingWorkspaceId } from '../../../../../shared/workspace/identity/floating-workspace-worktree'
 import { resolveLinkOpenSidePlacement } from '../../links/placement/adjacent-link-open-group'
 import type { AppState } from '@/store/types'
@@ -33,15 +32,11 @@ export type HttpLinkBrowserRequestFields = Pick<
   'targetGroupId' | 'split' | 'focusOnCreate' | 'selectWorktree'
 >
 
-/** Reuse the visible browser or a neighbor; only a lone occupied group needs a split. */
+/** Keep automatic browser links in the workspace’s right-hand pane. */
 export function resolveHttpLinkBrowserPlacement(
   state: Omit<HttpLinkBrowserTabState, 'createBrowserTab'>,
   worktreeId: string
 ): HttpLinkBrowserPlacement | null {
-  const visibleBrowser = findVisibleBrowserLinkTarget(state, worktreeId)
-  if (visibleBrowser) {
-    return visibleBrowser
-  }
   const placement = resolveLinkOpenSidePlacement({
     layout: state.layoutByWorktree?.[worktreeId],
     groups: state.groupsByWorktree?.[worktreeId] ?? [],

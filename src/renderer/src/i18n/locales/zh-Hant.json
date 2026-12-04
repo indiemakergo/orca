@@ -615,6 +615,7 @@
       "waitingForHost": "正在等待 {{host}}…"
     },
     "annotatePalette": {
+      "addAndSend": "新增並傳送",
       "annotateTooltip": "標註：對元素加上註解（A）",
       "grabTooltip": "擷取：複製元素的上下文（G）",
       "drawTooltip": "繪圖：在螢幕截圖上標記（D）",

@@ -102,8 +102,7 @@ export function applyOpenFileToState(
           runtimeEnvironmentId,
           reusableOpenFileModes
         )
-  const linkPlacement =
-    linkIntent && resolveEditorLinkOpenPlacement(s, worktreeId, linkIntent, id, file.mode)
+  const linkPlacement = linkIntent && resolveEditorLinkOpenPlacement(s, worktreeId, linkIntent)
   if (linkPlacement?.kind === 'refused') {
     scratch.refused = true
     return s

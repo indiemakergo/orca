@@ -23966,6 +23966,7 @@
       "waitingForHost": "正在等待 {{host}}…"
     },
     "annotatePalette": {
+      "addAndSend": "添加并发送",
       "annotateTooltip": "注释：为元素添加评论（A）",
       "grabTooltip": "抓取：复制元素的上下文（G）",
       "drawTooltip": "绘制：在截图上标注（D）",

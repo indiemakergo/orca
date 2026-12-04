@@ -1,7 +1,8 @@
 import { ImeTextarea } from '@/lib/text-input/ime/ime-text-field'
 import { useEffect, useRef, useState } from 'react'
-import { CornerDownLeft, MessageSquarePlus } from 'lucide-react'
+import { Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Label } from '@/components/ui/label'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
@@ -30,6 +31,7 @@ export function PendingBrowserAnnotationCard({
   resolveAnchor,
   portalContainer,
   onAdd,
+  onAddAndSend,
   onCancel,
   initialDraft,
   onDraftChange,
@@ -41,6 +43,7 @@ export function PendingBrowserAnnotationCard({
   resolveAnchor: (cardHeight: number | null) => BrowserOverlayAnchor
   portalContainer: HTMLElement | null
   onAdd: (comment: string, intent: BrowserAnnotationIntent, imagePaths: string[]) => void
+  onAddAndSend: (comment: string, intent: BrowserAnnotationIntent, imagePaths: string[]) => void
   onCancel: () => void
   /** A comment typed earlier for this element and closed without adding. */
   initialDraft?: BrowserAnnotationDraft
@@ -196,22 +199,28 @@ export function PendingBrowserAnnotationCard({
             )
           })}
         </ToggleGroup>
-        <div className="mt-3 flex justify-end gap-2">
+        <div className="mt-3 flex flex-wrap justify-end gap-2">
           <Button size="sm" variant="ghost" className="h-8" onClick={onCancel}>
             {t('auto.components.browser.pane.BrowserPane.fa6ea61de3', 'Cancel')}
           </Button>
           <Button
             size="sm"
+            variant="secondary"
             className="h-8 gap-1.5"
             disabled={!canAdd}
             onClick={() => onAdd(trimmed, intent, imagePaths)}
           >
-            <MessageSquarePlus className="size-3.5" />
             {t('auto.components.browser.pane.BrowserPane.90d021f2ad', 'Add')}
-            <span className="ml-1 inline-flex items-center gap-0.5 rounded border border-white/20 px-1.5 py-0.5 text-[10px] font-medium leading-none text-current/80">
-              <span>{submitModifierLabel}</span>
-              <CornerDownLeft className="size-3" />
-            </span>
+            <ShortcutKeyCombo keys={[submitModifierLabel, '↵']} size="compact" />
+          </Button>
+          <Button
+            size="sm"
+            className="h-8 gap-1.5"
+            disabled={!canAdd}
+            onClick={() => onAddAndSend(trimmed, intent, imagePaths)}
+          >
+            <Send className="size-3.5" />
+            {t('browser.annotatePalette.addAndSend', 'Add and send')}
           </Button>
         </div>
       </PopoverContent>
