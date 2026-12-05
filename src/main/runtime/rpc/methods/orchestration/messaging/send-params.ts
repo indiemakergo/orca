@@ -10,9 +10,11 @@ import { MESSAGE_TYPES } from '../../../../orchestration/db/orchestration-record
 import {
   getLifecycleGroupRecipientError,
   isDispatchMutationMessageType,
+  sendInterruptArgumentError,
   WORKER_DONE_BLANK_BODY_ERROR
 } from '../../../../../../shared/rpc-contract/orchestration/orchestration-params'
 import { lazyZodSchema } from '../../../../../../shared/schema/lazy-zod-schema'
+import { storedSenderName } from '../../../../../../shared/orchestration/mailbox/background-wake-sender'
 
 const SEND_MESSAGE_TYPE_ERROR = [
   `Invalid --type. Expected one of: ${MESSAGE_TYPES.join(', ')}.`,
@@ -51,6 +53,8 @@ export const SendParams = lazyZodSchema(() =>
       // A paired computer's agent: it pulls the mail while connected and decides there (`send --on-client`).
       // Supplied but empty is refused, never read as a local send.
       onClient: z.string().trim().min(1, 'Missing --on-client computer').optional(),
+      /** Stop a busy worker's current turn (its chat interrupt or terminal Stop key) so this message delivers as its next turn. */
+      interrupt: OptionalBoolean,
       waitForLifecycleSettlement: OptionalBoolean,
       devMode: OptionalBoolean
     })
@@ -63,6 +67,12 @@ export const SendParams = lazyZodSchema(() =>
           path: ['to']
         })
       }
+      if (params.interrupt) {
+        const message = sendInterruptArgumentError(params)
+        if (message) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, message, path: ['interrupt'] })
+        }
+      }
       // `--body "$(cat missing-file)"` expands to ''; completing the Task with it loses the report.
       if (params.type === 'worker_done' && params.body?.trim() === '') {
         ctx.addIssue({
@@ -72,7 +82,10 @@ export const SendParams = lazyZodSchema(() =>
         })
       }
     })
-    .transform((params): typeof params =>
-      params.body === '' ? { ...params, body: undefined } : params
-    )
+    // Both names of a background-task wake are stored as Orca's one sender.
+    .transform((params): typeof params => ({
+      ...params,
+      ...(params.from === undefined ? {} : { from: storedSenderName(params.from) }),
+      ...(params.body === '' ? { body: undefined } : {})
+    }))
 )

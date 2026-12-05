@@ -66,6 +66,13 @@ it.each<Case>([
     saved: 'own',
     worker: 'codex',
     global: 'full-access',
+    expected: 'full-access'
+  },
+  {
+    name: 'agent settings for a different agent under global Ask',
+    saved: 'own',
+    worker: 'codex',
+    global: 'ask',
     expected: 'ask'
   },
   {
@@ -84,7 +91,7 @@ it.each<Case>([
     saved: 'own',
     running: 'accept-edits',
     global: 'full-access',
-    expected: 'ask'
+    expected: 'full-access'
   },
   {
     name: 'Claude settings launched as own when Claude reports Accept Edits',
@@ -169,8 +176,11 @@ it.each<Case>([
     expected: undefined
   }
 ])('seeds the new worker chat for $name', async (scenario) => {
-  const { db, runtime } = createWorkerReleaseFixture()
   const agent = scenario.worker ?? 'antigravity'
+  const { db, runtime } = createWorkerReleaseFixture({
+    nativeChatPermissionMode: scenario.global,
+    nativeChatProviders: { [agent]: true }
+  })
   const record = {
     ...agentSessionRecordFixture(agentSessionLeaseFixture({ sessionId: SESSION })),
     provider: scenario.coordinator ?? 'antigravity',
@@ -192,13 +202,6 @@ it.each<Case>([
       'Test stops at chat creation.'
     )
   })
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the stub supplies only the settings read by worker and chat seeding.
-  vi.spyOn(runtime, 'requireStore').mockReturnValue({
-    getSettings: () => ({
-      nativeChatPermissionMode: scenario.global,
-      nativeChatProviders: { [agent]: true }
-    })
-  } as never)
   vi.spyOn(runtime, 'getStructuredAgentSessionCreateSupport').mockResolvedValue({ supported: true })
   vi.spyOn(runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue()
   vi.spyOn(runtime, 'resolveStructuredAgentSessionCreateIntent').mockImplementation(
