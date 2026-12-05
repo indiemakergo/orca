@@ -1,4 +1,4 @@
-import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useLayoutEffect, useRef, type Dispatch, type SetStateAction } from 'react'
 import type {
   FsChangedPayload,
   FsChangeEvent
@@ -99,26 +99,22 @@ export function useFileExplorerWatch({
 
   // Keep handler values in refs to avoid listener resubscription on every render.
   const dirCacheRef = useRef(dirCache)
-  dirCacheRef.current = dirCache
-
   const expandedRef = useRef(expanded)
-  expandedRef.current = expanded
-
   const inlineInputRef = useRef(inlineInput)
-  inlineInputRef.current = inlineInput
-
   const dragSourceRef = useRef(dragSourcePath)
-  dragSourceRef.current = dragSourcePath
-
   const isNativeDragOverRef = useRef(isNativeDragOver)
-  isNativeDragOverRef.current = isNativeDragOver
-
   // Expansion changes callback identity; refs preserve the subscription.
   const refreshDirRef = useRef(refreshDir)
-  refreshDirRef.current = refreshDir
-
   const refreshTreeRef = useRef(refreshTree)
-  refreshTreeRef.current = refreshTree
+  useLayoutEffect(() => {
+    dirCacheRef.current = dirCache
+    expandedRef.current = expanded
+    inlineInputRef.current = inlineInput
+    dragSourceRef.current = dragSourcePath
+    isNativeDragOverRef.current = isNativeDragOver
+    refreshDirRef.current = refreshDir
+    refreshTreeRef.current = refreshTree
+  }, [dirCache, expanded, inlineInput, dragSourcePath, isNativeDragOver, refreshDir, refreshTree])
 
   const deferredRef = useRef(new FileWatchEventBuffer())
   const resyncWatchKeysRef = useRef(new Set<string>())

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type {
   DirCache,
   FileExplorerTreeRefreshOptions,
@@ -54,7 +54,9 @@ export function useFileExplorerTree(
   const [rootError, setRootError] = useState<string | null>(null)
   const [sourceWorkspaceId, setSourceWorkspaceId] = useState<string | null>(null)
   const dirCacheRef = useRef(dirCache)
-  dirCacheRef.current = dirCache
+  useLayoutEffect(() => {
+    dirCacheRef.current = dirCache
+  }, [dirCache])
   // Keep this ref authoritative: render writes may be discarded, and state mirrors lag long enough to admit duplicate reads.
   const loadingDirPathsRef = useRef<ReadonlySet<string>>(EMPTY_FILE_EXPLORER_LOADING_DIRS)
   const updateLoadingDirPaths = useCallback(
@@ -68,8 +70,8 @@ export function useFileExplorerTree(
     },
     []
   )
-  const dirLoadTrackerRef = useRef<ReturnType<typeof createFileExplorerDirLoadTracker>>(undefined!)
-  dirLoadTrackerRef.current ??= createFileExplorerDirLoadTracker()
+  const [dirLoadTracker] = useState(createFileExplorerDirLoadTracker)
+  const dirLoadTrackerRef = useRef(dirLoadTracker)
   // Expansion effects need marks from refreshes newer than their render; state would lag one render.
   const staleDirsRef = useRef(new Set<string>())
   const refreshGenerationRef = useRef(0)
@@ -105,8 +107,6 @@ export function useFileExplorerTree(
         return true
       }
       const loadToken = dirLoadTrackerRef.current.begin(dirPath)
-      const minEntries = cache[dirPath]?.children.length
-      const paged = cache[dirPath]?.paged
       // Reads started after stale marking can verify that listing.
       staleDirsRef.current.delete(dirPath)
       // Retain cached children while loading so projection shrinkage cannot jump the virtualizer.
@@ -115,8 +115,8 @@ export function useFileExplorerTree(
       try {
         const listing = await readFileExplorerDirectory(activeWorktreeId, worktreePath, dirPath, {
           wakeWslDistro: options?.wakeWslDistro,
-          paged,
-          minEntries,
+          paged: cache[dirPath]?.paged,
+          minEntries: cache[dirPath]?.children.length,
           ...(canFollowFolderLink(cache, dirPath, options?.wakeWslDistro) ? FOLLOW_LINK : {})
         })
         // Only the current read may clear loading; superseded reads must preserve their replacement’s spinner.
@@ -174,8 +174,7 @@ export function useFileExplorerTree(
 
   const statPath = useCallback(
     async (path: string) => {
-      const operationOwner = getFileExplorerOperationOwner(activeWorktreeId)
-      const route = getFileExplorerOperationRoute(operationOwner)
+      const route = getFileExplorerOperationRoute(getFileExplorerOperationOwner(activeWorktreeId))
       if (!route) {
         throw new Error(getFileExplorerOwnerUnresolvedMessage())
       }
