@@ -10,7 +10,6 @@ import {
   type MacOSProviderProcessOwner
 } from './macos-native-provider-process-reaping'
 import { RuntimeClientError } from '../runtime-client-error'
-import { COMPUTER_SIDECAR_DEV_BUILD_ENV } from '../sidecar-transport/computer-sidecar-dev-build-env'
 
 const HELPER_CONNECT_TIMEOUT_MS = 10_000
 
@@ -144,11 +143,9 @@ function spawnProvider(
   socketPath: string,
   socketTokenPath: string
 ): ChildProcess {
-  const args = ['--agent', socketPath, '--token-file', socketTokenPath]
-  // Why: a dev helper is not nested in Orca.app, so TCC must judge the helper, not the dev spawner.
-  if (process.env[COMPUTER_SIDECAR_DEV_BUILD_ENV] === '1') {
-    args.push('--self-responsible')
-  }
+  // Why: TCC judges the spawner's responsible app (Orca), but users grant the helper through --permission-status.
+  // Both must share one identity, or the agent runs untrusted while status reports granted.
+  const args = ['--agent', socketPath, '--token-file', socketTokenPath, '--self-responsible']
   const provider = spawn(helperExecutablePath, args, { detached: true, stdio: 'ignore' })
   provider.unref()
   return provider

@@ -31,8 +31,6 @@ export type RefreshFileExplorerExpandedDirsParams = {
   maxConcurrentReads: number
   /** Called per dir whose fresh listing was committed, so callers can clear a staleness mark. */
   onDirCommitted?: (dirPath: string) => void
-  /** False stops queued reads; the refresh then reports not all dirs committed. */
-  canStartRead?: () => boolean
 }
 
 /** Refreshes directories with bounded concurrency and load-token ownership, preserving cached children on read failure. */
@@ -44,8 +42,7 @@ export async function refreshFileExplorerExpandedDirs({
   updateLoadingDirPaths,
   readDirectory,
   maxConcurrentReads,
-  onDirCommitted,
-  canStartRead
+  onDirCommitted
 }: RefreshFileExplorerExpandedDirsParams): Promise<boolean> {
   if (dirs.length === 0) {
     return true
@@ -159,7 +156,7 @@ export async function refreshFileExplorerExpandedDirs({
       }
       const loadToken = loadTokens.get(dirPath)!
       // A superseding load owns this dir now; do not spend a round trip on a result we must drop.
-      if (!dirLoadTracker.isCurrent(loadToken) || canStartRead?.() === false) {
+      if (!dirLoadTracker.isCurrent(loadToken)) {
         settleRead()
         return
       }
@@ -182,9 +179,6 @@ export async function refreshFileExplorerExpandedDirs({
   } finally {
     // Clear every remaining owned mark, including reads skipped after supersession or commit failure.
     clearOwnedLoadingMarks(uniqueDirPaths)
-    for (const token of loadTokens.values()) {
-      dirLoadTracker.finish(token)
-    }
   }
 
   return committedDirs === uniqueDirs.length

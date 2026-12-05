@@ -5185,7 +5185,8 @@ private final class SocketListener: @unchecked Sendable {
                 hangupMonitor = monitor
                 monitor.start()
                 if registration == .claimed {
-                    onSessionClaimed()
+                    // Why: the callback is main-actor isolated; calling it on this thread traps.
+                    DispatchQueue.main.async { self.onSessionClaimed() }
                 }
             }
             let response = handleRequest(
@@ -5205,7 +5206,8 @@ private final class SocketListener: @unchecked Sendable {
         let shouldTerminate = sessionOwnership.disconnect(connectionID)
         sessionLock.unlock()
         if shouldTerminate {
-            onSessionClosed()
+            // Why: the callback is main-actor isolated; the hangup monitor runs off the main queue.
+            DispatchQueue.main.async { self.onSessionClosed() }
         }
     }
 }
@@ -5407,7 +5409,8 @@ private func printPermissionStatus() {
 
 private let selfResponsibleMarker = "ORCA_COMPUTER_USE_SELF_RESPONSIBLE"
 
-// Why: TCC judges the spawner's responsible app, so the probe and dev agents disclaim it to be judged as this helper.
+// Why: TCC judges the spawner's responsible app, so the probe and agents disclaim it to be judged as this helper.
+// The permission setup window and grants target the helper too, so every path must share this identity.
 private func becomeSelfResponsible(required: Bool) {
     typealias ResponsiblePid = @convention(c) (pid_t) -> pid_t
     typealias SetDisclaim = @convention(c) (UnsafeMutablePointer<posix_spawnattr_t?>, Bool) -> Int32

@@ -1,30 +1,19 @@
 import type { EditorGet, EditorSet } from '../types/editor-set-get'
 import { isPathInsideOrEqual } from '../../../../../../shared/file-access/cross-platform-path'
-import type { TreeNode } from '@/components/right-sidebar/file-explorer/tree/file-explorer-types'
-
-export type PendingExplorerReveal = {
-  worktreeId: string
-  filePath: string
-  requestId: number
-  flash?: boolean
-  inlineAction?: {
-    owner: string
-    run: (row: TreeNode) => void
-  }
-}
 
 export type ExplorerDirState = {
   expandedDirs: Record<string, Set<string>>
   collapseAllDirs: (worktreeId: string) => void
   collapseDirSubtree: (worktreeId: string, dirPath: string) => void
   toggleDir: (worktreeId: string, dirPath: string) => void
-  pendingExplorerReveal: PendingExplorerReveal | null
-  revealInExplorer: (
-    worktreeId: string,
-    filePath: string,
-    inlineAction?: PendingExplorerReveal['inlineAction']
-  ) => void
-  clearPendingExplorerReveal: (expected?: PendingExplorerReveal) => void
+  pendingExplorerReveal: {
+    worktreeId: string
+    filePath: string
+    requestId: number
+    flash?: boolean
+  } | null
+  revealInExplorer: (worktreeId: string, filePath: string) => void
+  clearPendingExplorerReveal: () => void
 }
 
 export function createExplorerDirState(set: EditorSet, _get: EditorGet): ExplorerDirState {
@@ -69,7 +58,7 @@ export function createExplorerDirState(set: EditorSet, _get: EditorGet): Explore
         return { expandedDirs: { ...s.expandedDirs, [worktreeId]: next } }
       }),
     pendingExplorerReveal: null,
-    revealInExplorer: (worktreeId, filePath, inlineAction) =>
+    revealInExplorer: (worktreeId, filePath) =>
       set((s) => ({
         rightSidebarOpen: true,
         rightSidebarTab: 'explorer',
@@ -79,18 +68,8 @@ export function createExplorerDirState(set: EditorSet, _get: EditorGet): Explore
           ...s.rightSidebarExplorerViewByWorktree,
           [worktreeId]: 'files'
         },
-        pendingExplorerReveal: {
-          worktreeId,
-          filePath,
-          requestId: Date.now(),
-          ...(inlineAction ? { inlineAction } : {})
-        }
+        pendingExplorerReveal: { worktreeId, filePath, requestId: Date.now() }
       })),
-    clearPendingExplorerReveal: (expected) =>
-      set((state) =>
-        expected && state.pendingExplorerReveal !== expected
-          ? state
-          : { pendingExplorerReveal: null }
-      )
+    clearPendingExplorerReveal: () => set({ pendingExplorerReveal: null })
   }
 }
