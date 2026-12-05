@@ -68,7 +68,7 @@ export function useFileExplorerLoadMoreDir({
   worktreePath,
   dirCacheRef,
   loadingDirPathsRef,
-  dirLoadTracker,
+  dirLoadTrackerRef,
   setDirCache,
   updateLoadingDirPaths
 }: {
@@ -76,7 +76,7 @@ export function useFileExplorerLoadMoreDir({
   worktreePath: string | null
   dirCacheRef: RefObject<Record<string, DirCache>>
   loadingDirPathsRef: RefObject<ReadonlySet<string>>
-  dirLoadTracker: FileExplorerDirLoadTracker
+  dirLoadTrackerRef: RefObject<FileExplorerDirLoadTracker>
   setDirCache: Dispatch<SetStateAction<Record<string, DirCache>>>
   updateLoadingDirPaths: FileExplorerLoadingDirsUpdater
 }): (dirPath: string) => Promise<void> {
@@ -88,7 +88,7 @@ export function useFileExplorerLoadMoreDir({
         worktreePath,
         dirCache: dirCacheRef.current,
         loadingDirPaths: loadingDirPathsRef.current,
-        dirLoadTracker,
+        dirLoadTracker: dirLoadTrackerRef.current,
         setDirCache,
         updateLoadingDirPaths
       }),
@@ -97,7 +97,7 @@ export function useFileExplorerLoadMoreDir({
       worktreePath,
       dirCacheRef,
       loadingDirPathsRef,
-      dirLoadTracker,
+      dirLoadTrackerRef,
       setDirCache,
       updateLoadingDirPaths
     ]
