@@ -99,13 +99,7 @@ export function createMarkdownPreviewActions(
       // A link open lands where an editor open of the same link would: beside its source, never over it.
       const linkIntent = options?.linkIntent
       const placement = linkIntent
-        ? resolveEditorLinkOpenPlacement(
-            initialState,
-            placementWorkspaceId,
-            linkIntent,
-            id,
-            'markdown-preview'
-          )
+        ? resolveEditorLinkOpenPlacement(initialState, placementWorkspaceId, linkIntent)
         : null
       if (placement?.kind === 'refused') {
         return false

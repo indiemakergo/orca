@@ -552,7 +552,7 @@ describe('pending annotation card continuity across retargeting and anchor chip 
     }
     const findSubmitButton = () =>
       view.getByRole('button', {
-        name: (label) => /^add\b/i.test(label) && !/another element/i.test(label)
+        name: (label) => /^add\b/i.test(label) && !/another element|and send/i.test(label)
       })
     fireEvent.paste(textarea, { clipboardData })
     await waitFor(() => expect(findSubmitButton().hasAttribute('disabled')).toBe(false))
